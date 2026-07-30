@@ -5,23 +5,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>홍길동 · 편성실장</title>
 <style>
-  :root { --bg:#ffffff; --text:#2b2b2b; --sub:#6b6b6b; --line:#e5e5e5; }
+  :root {
+    --bg:#ffffff; --text:#333333; --sub:#333333; --line:#e2e2e2; --accent:#333333;
+  }
   * { box-sizing:border-box; }
   body {
     margin:0; padding:48px 20px;
     font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",sans-serif;
     background:var(--bg); color:var(--text); line-height:1.7;
   }
-  .wrap { max-width:680px; margin:0 auto; }
+  .wrap { max-width:960px; margin:0 auto; }
   h1 { font-size:34px; margin:0 0 6px; letter-spacing:-0.5px; }
   .role { font-size:18px; color:var(--sub); margin:0 0 20px; }
   .intro { font-size:17px; margin:0 0 36px; padding-bottom:28px; border-bottom:1px solid var(--line); }
-  h2 { font-size:15px; color:var(--sub); font-weight:600; margin:0 0 14px; }
-  ul { margin:0 0 40px; padding-left:22px; }
-  li { font-size:17px; margin-bottom:10px; }
-  section { margin-bottom:34px; }
-  section h3 { font-size:21px; margin:0 0 6px; }
-  section p { font-size:16px; color:var(--sub); margin:0; }
+
+  .cards { display:flex; gap:20px; }
+  .card {
+    flex:1; border:1px solid var(--line); border-radius:10px;
+    padding:24px 22px; text-align:left;
+  }
+  .card .label { font-size:17px; font-weight:600; margin:0 0 8px; }
+  .card .desc { font-size:17px; color:var(--sub); margin:0 0 18px; }
+  .card .value { font-size:22px; font-weight:600; color:var(--accent); line-height:1.1; }
+
+  @media (max-width:720px) {
+    .cards { flex-direction:column; }
+  }
 </style>
 </head>
 <body>
@@ -30,27 +39,23 @@
     <p class="role">편성실장</p>
     <p class="intro">편성과 채널 운영을 맡고 있습니다</p>
 
-    <h2>계속 확인하고 싶은 것</h2>
-    <ul>
-      <li>채널별 주간 본방 시청률</li>
-      <li>부서 업무 진척</li>
-      <li>판권 만료가 임박한 타이틀</li>
-    </ul>
-
-    <section>
-      <h3>채널별 시청률</h3>
-      <p>네 개 채널의 주간 본방 평균을 확인합니다</p>
-    </section>
-
-    <section>
-      <h3>제작 진행 현황</h3>
-      <p>부서별 업무가 어디까지 왔는지 봅니다</p>
-    </section>
-
-    <section>
-      <h3>이번 주 공지</h3>
-      <p>편성실이 이번 주에 공유할 사항을 적습니다</p>
-    </section>
+    <div class="cards">
+      <div class="card">
+        <p class="label">채널별 시청률</p>
+        <p class="desc">네 개 채널의 주간 본방 평균을 확인합니다</p>
+        <div class="value">2.4</div>
+      </div>
+      <div class="card">
+        <p class="label">제작 진행 현황</p>
+        <p class="desc">부서별 업무가 어디까지 왔는지 봅니다</p>
+        <div class="value">7</div>
+      </div>
+      <div class="card">
+        <p class="label">이번 주 공지</p>
+        <p class="desc">편성실이 이번 주에 공유할 사항을 적습니다</p>
+        <div class="value">2</div>
+      </div>
+    </div>
   </div>
 </body>
 </html>
