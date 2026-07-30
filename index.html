@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>홍길동 · 편성실장</title>
+<title>편성기획실 주간 관리 화면</title>
 <style>
   :root {
     --bg:#ffffff; --text:#333333; --sub:#8a8a8a; --line:#e2e2e2; --accent:#1d4ed8;
@@ -11,25 +11,31 @@
   }
   * { box-sizing:border-box; }
   body {
-    margin:0; padding:48px 20px;
+    margin:0; padding:44px 20px 64px;
     font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",sans-serif;
     background:var(--bg); color:var(--text); line-height:1.7;
   }
   .wrap { max-width:960px; margin:0 auto; }
-  h1 { font-size:34px; margin:0 0 6px; letter-spacing:-0.5px; }
-  .role { font-size:18px; color:var(--sub); margin:0 0 20px; }
-  .intro { font-size:17px; margin:0 0 36px; padding-bottom:28px; border-bottom:1px solid var(--line); }
+
+  header { margin-bottom:34px; padding-bottom:22px; border-bottom:1px solid var(--line); }
+  h1 { font-size:30px; margin:0 0 6px; letter-spacing:-0.5px; }
+  .lead { font-size:16px; color:var(--sub); margin:0 0 4px; }
+  .asof { font-size:13px; color:var(--sub); margin:0; }
 
   .cards { display:flex; gap:20px; margin-bottom:44px; }
-  .card {
-    flex:1; border:1px solid var(--line); border-radius:10px;
-    padding:24px 22px; text-align:left;
-  }
-  .card .label { font-size:20px; font-weight:700; margin:0 0 8px; }
-  .card .desc { font-size:14px; color:var(--sub); margin:0 0 18px; }
-  .card .value { font-size:40px; font-weight:800; color:var(--accent); line-height:1.1; }
+  .card { flex:1; border:1px solid var(--line); border-radius:10px; padding:22px; }
+  .card .label { font-size:14px; color:var(--sub); margin:0 0 6px; }
+  .card .value { font-size:40px; font-weight:800; color:var(--accent); line-height:1.15; margin:0; }
+  .card .value .unit { font-size:20px; font-weight:700; margin-left:3px; }
+  .card .desc { font-size:13px; color:var(--sub); margin:6px 0 0; }
 
-  .block { margin-bottom:44px; }
+  .charts { display:flex; gap:24px; margin-bottom:44px; }
+  .chart { flex:1; border:1px solid var(--line); border-radius:10px; padding:20px 18px 14px; }
+  .chart h2 { font-size:16px; margin:0 0 2px; }
+  .chart .period { font-size:12px; color:var(--sub); margin:0 0 12px; }
+  svg { width:100%; height:auto; display:block; }
+
+  .block { margin-bottom:40px; }
   .block h2 { font-size:22px; margin:0 0 16px; }
 
   .toolbar { margin-bottom:12px; }
@@ -39,39 +45,58 @@
   table { width:100%; border-collapse:collapse; }
   th, td { padding:11px 14px; text-align:left; border-bottom:1px solid var(--line); font-size:16px; }
   th { font-size:14px; color:var(--sub); font-weight:600; border-bottom:1.5px solid #cfcfcf; cursor:pointer; user-select:none; }
-  th:hover { color:var(--text); }
   th .arrow { font-size:11px; margin-left:4px; }
   td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
   tr.high { background:var(--mark); }
   tr.high td.num { font-weight:800; }
   .note { font-size:13px; color:var(--sub); margin:10px 0 0; }
 
+  footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--line); }
+  footer h3 { font-size:13px; color:var(--sub); margin:0 0 8px; font-weight:600; }
+  footer p { font-size:13px; color:var(--sub); margin:0 0 3px; }
+
   @media (max-width:720px) {
-    .cards { flex-direction:column; }
+    .cards, .charts { flex-direction:column; }
+    th.hide-narrow, td.hide-narrow { display:none; }
   }
 </style>
 </head>
 <body>
   <div class="wrap">
-    <h1>홍길동</h1>
-    <p class="role">편성실장</p>
-    <p class="intro">편성과 채널 운영을 맡고 있습니다</p>
+    <header>
+      <h1>편성기획실 주간 관리 화면</h1>
+      <p class="lead">채널별 본방 시청률과 부서 진척을 매주 한 화면에서 확인합니다</p>
+      <p class="asof" id="asof"></p>
+    </header>
 
     <div class="cards">
       <div class="card">
-        <p class="label">채널별 시청률</p>
-        <p class="desc">네 개 채널의 주간 본방 평균을 확인합니다</p>
-        <div class="value">2.4</div>
+        <p class="label">본방 평균 1위</p>
+        <p class="value" id="c1">-</p>
+        <p class="desc" id="c1d">-</p>
       </div>
       <div class="card">
-        <p class="label">제작 진행 현황</p>
-        <p class="desc">부서별 업무가 어디까지 왔는지 봅니다</p>
-        <div class="value">7</div>
+        <p class="label">본방 평균 2.0 이상</p>
+        <p class="value" id="c2">-<span class="unit">개</span></p>
+        <p class="desc">기준선을 넘은 프로그램 수</p>
       </div>
       <div class="card">
-        <p class="label">이번 주 공지</p>
-        <p class="desc">편성실이 이번 주에 공유할 사항을 적습니다</p>
-        <div class="value">2</div>
+        <p class="label">지연 과제</p>
+        <p class="value" id="c3">-<span class="unit">건</span></p>
+        <p class="desc">부서 진척에서 상태가 지연인 건수</p>
+      </div>
+    </div>
+
+    <div class="charts">
+      <div class="chart">
+        <h2>주간 본방 시청률 추이</h2>
+        <p class="period">2026-08-03 ~ 2026-08-14 (2주)</p>
+        <svg id="line" viewBox="0 0 420 240" role="img" aria-label="주간 본방 시청률 추이 선 그래프"></svg>
+      </div>
+      <div class="chart">
+        <h2>채널별 최고 프로그램</h2>
+        <p class="period">2026-08-03 ~ 2026-08-14 (2주)</p>
+        <svg id="bar" viewBox="0 0 420 240" role="img" aria-label="채널별 최고 프로그램 막대 그래프"></svg>
       </div>
     </div>
 
@@ -91,7 +116,7 @@
         <thead>
           <tr>
             <th data-key="name">프로그램<span class="arrow"></span></th>
-            <th data-key="channel">채널<span class="arrow"></span></th>
+            <th data-key="channel" class="hide-narrow">채널<span class="arrow"></span></th>
             <th data-key="avg" class="num">본방 평균 시청률<span class="arrow"></span></th>
           </tr>
         </thead>
@@ -99,16 +124,20 @@
       </table>
       <p class="note">기준은 본방 평균 2.0 이상</p>
     </div>
+
+    <footer>
+      <h3>데이터 갱신 절차</h3>
+      <p>담당: 편성기획실 주간 리포트 담당자</p>
+      <p>주기: 매주 월요일 오전</p>
+      <p>넣는 파일: 시청률_원자료.csv, 부서진척.csv</p>
+    </footer>
   </div>
 
 <script>
-const CHANNEL_NAME = {
-  CH_DR: "한빛드라마",
-  CH_MV: "무비플러스",
-  CH_EN: "예능파크",
-  CH_LF: "라이프원"
-};
+const CHANNEL_NAME = { CH_DR:"한빛드라마", CH_MV:"무비플러스", CH_EN:"예능파크", CH_LF:"라이프원" };
 const HIGH = 2.0;
+const LINE_PROGRAMS = ["별빛식당", "도시의 밤", "주말의 명화"];
+const LINE_COLORS = ["#1d4ed8", "#0e9f6e", "#b45309"];
 
 function parseCSV(text) {
   const lines = text.trim().split(/\r?\n/);
@@ -125,16 +154,31 @@ function parseCSV(text) {
 function programAverages(rows) {
   const bucket = new Map();
   for (const r of rows) {
-    if (r["본재구분"] !== "본") continue;
-    if (r["시청률"] === "") continue;
+    if (r["본재구분"] !== "본" || r["시청률"] === "") continue;
     const key = r["프로그램명"];
     if (!bucket.has(key)) bucket.set(key, { channel: r["채널코드"], sum: 0, n: 0 });
     const b = bucket.get(key);
-    b.sum += parseFloat(r["시청률"]);
-    b.n += 1;
+    b.sum += parseFloat(r["시청률"]); b.n += 1;
   }
-  return [...bucket.entries()]
-    .map(([name, b]) => ({ name, channel: b.channel, avg: b.sum / b.n }));
+  return [...bucket.entries()].map(([name, b]) => ({ name, channel: b.channel, avg: b.sum / b.n }));
+}
+
+// 자료가 2주치이므로 앞 주와 뒤 주로 갈라 프로그램별 본방 평균을 낸다.
+function weeklyAverages(rows) {
+  const days = [...new Set(rows.map(r => r["일자"]))].sort();
+  const firstWeek = new Set(days.slice(0, 5));
+  const out = new Map();
+  for (const r of rows) {
+    if (r["본재구분"] !== "본" || r["시청률"] === "") continue;
+    const w = firstWeek.has(r["일자"]) ? 0 : 1;
+    const key = r["프로그램명"];
+    if (!out.has(key)) out.set(key, [{ s:0, n:0 }, { s:0, n:0 }]);
+    const cell = out.get(key)[w];
+    cell.s += parseFloat(r["시청률"]); cell.n += 1;
+  }
+  const res = new Map();
+  for (const [k, v] of out) res.set(k, v.map(c => c.n ? c.s / c.n : null));
+  return res;
 }
 
 const state = { all: [], sortKey: "avg", asc: false, channel: "ALL" };
@@ -152,7 +196,7 @@ function visibleRows() {
   return list;
 }
 
-function render() {
+function renderTable() {
   const tbody = document.querySelector("#tbl tbody");
   tbody.innerHTML = "";
   for (const row of visibleRows()) {
@@ -160,14 +204,69 @@ function render() {
     if (row.avg >= HIGH) tr.className = "high";
     tr.innerHTML =
       `<td>${row.name}</td>` +
-      `<td>${CHANNEL_NAME[row.channel] ?? row.channel}</td>` +
+      `<td class="hide-narrow">${CHANNEL_NAME[row.channel] ?? row.channel}</td>` +
       `<td class="num">${row.avg.toFixed(2)}</td>`;
     tbody.appendChild(tr);
   }
   document.querySelectorAll("#tbl th").forEach(th => {
-    const a = th.querySelector(".arrow");
-    a.textContent = th.dataset.key === state.sortKey ? (state.asc ? "▲" : "▼") : "";
+    th.querySelector(".arrow").textContent =
+      th.dataset.key === state.sortKey ? (state.asc ? "▲" : "▼") : "";
   });
+}
+
+function renderLine(weekly) {
+  const svg = document.getElementById("line");
+  const W = 420, H = 240, L = 44, R = 96, T = 34, B = 38;
+  const xs = [L, W - R];
+  const vals = LINE_PROGRAMS.flatMap(p => weekly.get(p) ?? []);
+  const lo = Math.floor(Math.min(...vals) * 10) / 10 - 0.1;
+  const hi = Math.ceil(Math.max(...vals) * 10) / 10 + 0.1;
+  const y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
+  let s = "";
+  for (let g = 0; g <= 4; g++) {
+    const v = lo + (hi - lo) * g / 4;
+    s += `<line x1="${L}" y1="${y(v)}" x2="${W - R}" y2="${y(v)}" stroke="#f0f0f0"/>`;
+    s += `<text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" font-size="10" fill="#8a8a8a">${v.toFixed(1)}</text>`;
+  }
+  s += `<text x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle" font-size="11" fill="#8a8a8a">주차</text>`;
+  s += `<text x="${L - 34}" y="${T - 14}" font-size="10" fill="#8a8a8a">본방 평균 시청률(퍼센트)</text>`;
+  ["1주차", "2주차"].forEach((lab, i) =>
+    s += `<text x="${xs[i]}" y="${H - B + 16}" text-anchor="middle" font-size="11" fill="#8a8a8a">${lab}</text>`);
+  LINE_PROGRAMS.forEach((p, i) => {
+    const v = weekly.get(p);
+    if (!v) return;
+    s += `<polyline fill="none" stroke="${LINE_COLORS[i]}" stroke-width="2" points="${xs[0]},${y(v[0])} ${xs[1]},${y(v[1])}"/>`;
+    v.forEach((val, k) => s += `<circle cx="${xs[k]}" cy="${y(val)}" r="3.5" fill="${LINE_COLORS[i]}"/>`);
+    s += `<text x="${xs[1] + 8}" y="${y(v[1]) + 4}" font-size="11" fill="${LINE_COLORS[i]}">${p} ${v[1].toFixed(2)}</text>`;
+    s += `<text x="${xs[0] - 4}" y="${y(v[0]) - 8}" text-anchor="end" font-size="10" fill="${LINE_COLORS[i]}">${v[0].toFixed(2)}</text>`;
+  });
+  svg.innerHTML = s;
+}
+
+function renderBar(list) {
+  const svg = document.getElementById("bar");
+  const W = 420, H = 240, L = 34, T = 22, B = 52;
+  // 채널마다 본방 평균이 가장 높은 프로그램을 하나씩 골라 높은 순으로 정렬한다.
+  const best = new Map();
+  for (const r of list) {
+    const cur = best.get(r.channel);
+    if (!cur || r.avg > cur.avg) best.set(r.channel, r);
+  }
+  const items = [...best.values()].sort((a, b) => b.avg - a.avg);
+  const hi = Math.ceil(Math.max(...items.map(i => i.avg)) * 10) / 10 + 0.2;
+  const y = v => T + (H - T - B) * (1 - v / hi);
+  const bw = 52, gap = (W - L - 14 - items.length * bw) / (items.length - 1);
+  let s = `<line x1="${L}" y1="${y(0)}" x2="${W - 10}" y2="${y(0)}" stroke="#e2e2e2"/>`;
+  s += `<line x1="${L}" y1="${y(HIGH)}" x2="${W - 10}" y2="${y(HIGH)}" stroke="#b45309" stroke-width="1" stroke-dasharray="4 3"/>`;
+  s += `<text x="${W - 12}" y="${y(HIGH) - 5}" text-anchor="end" font-size="10" fill="#b45309">목표 2.0</text>`;
+  items.forEach((it, i) => {
+    const x = L + i * (bw + gap);
+    s += `<rect x="${x}" y="${y(it.avg)}" width="${bw}" height="${y(0) - y(it.avg)}" fill="#1d4ed8" rx="3"/>`;
+    s += `<text x="${x + bw / 2}" y="${y(it.avg) - 7}" text-anchor="middle" font-size="12" font-weight="700" fill="#333">${it.avg.toFixed(2)}</text>`;
+    s += `<text x="${x + bw / 2}" y="${y(0) + 16}" text-anchor="middle" font-size="10.5" fill="#333">${it.name}</text>`;
+    s += `<text x="${x + bw / 2}" y="${y(0) + 30}" text-anchor="middle" font-size="9.5" fill="#8a8a8a">${CHANNEL_NAME[it.channel]}</text>`;
+  });
+  svg.innerHTML = s;
 }
 
 document.querySelectorAll("#tbl th").forEach(th => {
@@ -175,21 +274,36 @@ document.querySelectorAll("#tbl th").forEach(th => {
     const key = th.dataset.key;
     if (state.sortKey === key) state.asc = !state.asc;
     else { state.sortKey = key; state.asc = key !== "avg"; }
-    render();
+    renderTable();
   });
 });
-
 document.getElementById("ch").addEventListener("change", e => {
-  state.channel = e.target.value;
-  render();
+  state.channel = e.target.value; renderTable();
 });
 
-fetch("시청률_원자료.csv")
-  .then(r => r.text())
-  .then(text => {
-    state.all = programAverages(parseCSV(text));
-    render();
-  });
+Promise.all([
+  fetch("시청률_원자료.csv").then(r => r.text()),
+  fetch("부서진척.csv").then(r => r.text())
+]).then(([ratingText, deptText]) => {
+  const rows = parseCSV(ratingText);
+  const dept = parseCSV(deptText);
+  state.all = programAverages(rows);
+  renderTable();
+  renderLine(weeklyAverages(rows));
+  renderBar(state.all);
+
+  const top = state.all.slice().sort((a, b) => b.avg - a.avg)[0];
+  document.getElementById("c1").textContent = top.avg.toFixed(2);
+  document.getElementById("c1d").textContent = `${top.name} (${CHANNEL_NAME[top.channel]})`;
+  document.getElementById("c2").innerHTML =
+    state.all.filter(r => r.avg >= HIGH).length + '<span class="unit">개</span>';
+  document.getElementById("c3").innerHTML =
+    dept.filter(r => r["상태"] === "지연").length + '<span class="unit">건</span>';
+
+  const days = [...new Set(rows.map(r => r["일자"]))].sort();
+  document.getElementById("asof").textContent =
+    `자료 기준 ${days[0]} ~ ${days[days.length - 1]}`;
+});
 </script>
 </body>
 </html>
