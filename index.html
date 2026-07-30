@@ -7,6 +7,7 @@
 <style>
   :root {
     --bg:#ffffff; --text:#333333; --sub:#8a8a8a; --line:#e2e2e2; --accent:#1d4ed8;
+    --mark:#eef3ff;
   }
   * { box-sizing:border-box; }
   body {
@@ -31,10 +32,19 @@
   .block { margin-bottom:44px; }
   .block h2 { font-size:22px; margin:0 0 16px; }
 
+  .toolbar { margin-bottom:12px; }
+  .toolbar label { font-size:14px; color:var(--sub); margin-right:8px; }
+  select { font-size:15px; padding:6px 10px; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--text); }
+
   table { width:100%; border-collapse:collapse; }
   th, td { padding:11px 14px; text-align:left; border-bottom:1px solid var(--line); font-size:16px; }
-  th { font-size:14px; color:var(--sub); font-weight:600; border-bottom:1.5px solid #cfcfcf; }
+  th { font-size:14px; color:var(--sub); font-weight:600; border-bottom:1.5px solid #cfcfcf; cursor:pointer; user-select:none; }
+  th:hover { color:var(--text); }
+  th .arrow { font-size:11px; margin-left:4px; }
   td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  tr.high { background:var(--mark); }
+  tr.high td.num { font-weight:800; }
+  .note { font-size:13px; color:var(--sub); margin:10px 0 0; }
 
   @media (max-width:720px) {
     .cards { flex-direction:column; }
@@ -67,16 +77,27 @@
 
     <div class="block">
       <h2>프로그램별 본방 평균 시청률</h2>
+      <div class="toolbar">
+        <label for="ch">채널</label>
+        <select id="ch">
+          <option value="ALL">전체</option>
+          <option value="CH_DR">한빛드라마</option>
+          <option value="CH_MV">무비플러스</option>
+          <option value="CH_EN">예능파크</option>
+          <option value="CH_LF">라이프원</option>
+        </select>
+      </div>
       <table id="tbl">
         <thead>
           <tr>
-            <th>프로그램</th>
-            <th>채널</th>
-            <th class="num">본방 평균 시청률</th>
+            <th data-key="name">프로그램<span class="arrow"></span></th>
+            <th data-key="channel">채널<span class="arrow"></span></th>
+            <th data-key="avg" class="num">본방 평균 시청률<span class="arrow"></span></th>
           </tr>
         </thead>
         <tbody></tbody>
       </table>
+      <p class="note">기준은 본방 평균 2.0 이상</p>
     </div>
   </div>
 
@@ -87,6 +108,7 @@ const CHANNEL_NAME = {
   CH_EN: "예능파크",
   CH_LF: "라이프원"
 };
+const HIGH = 2.0;
 
 function parseCSV(text) {
   const lines = text.trim().split(/\r?\n/);
@@ -112,29 +134,61 @@ function programAverages(rows) {
     b.n += 1;
   }
   return [...bucket.entries()]
-    .map(([name, b]) => ({ name, channel: b.channel, avg: b.sum / b.n }))
-    .sort((a, b) => b.avg - a.avg);
+    .map(([name, b]) => ({ name, channel: b.channel, avg: b.sum / b.n }));
 }
 
-function renderTable(list) {
+const state = { all: [], sortKey: "avg", asc: false, channel: "ALL" };
+
+function visibleRows() {
+  let list = state.all.slice();
+  if (state.channel !== "ALL") list = list.filter(r => r.channel === state.channel);
+  const k = state.sortKey;
+  list.sort((a, b) => {
+    const x = k === "channel" ? CHANNEL_NAME[a.channel] : a[k];
+    const y = k === "channel" ? CHANNEL_NAME[b.channel] : b[k];
+    if (typeof x === "number") return state.asc ? x - y : y - x;
+    return state.asc ? String(x).localeCompare(y, "ko") : String(y).localeCompare(x, "ko");
+  });
+  return list;
+}
+
+function render() {
   const tbody = document.querySelector("#tbl tbody");
   tbody.innerHTML = "";
-  for (const row of list) {
+  for (const row of visibleRows()) {
     const tr = document.createElement("tr");
+    if (row.avg >= HIGH) tr.className = "high";
     tr.innerHTML =
       `<td>${row.name}</td>` +
       `<td>${CHANNEL_NAME[row.channel] ?? row.channel}</td>` +
       `<td class="num">${row.avg.toFixed(2)}</td>`;
     tbody.appendChild(tr);
   }
+  document.querySelectorAll("#tbl th").forEach(th => {
+    const a = th.querySelector(".arrow");
+    a.textContent = th.dataset.key === state.sortKey ? (state.asc ? "▲" : "▼") : "";
+  });
 }
+
+document.querySelectorAll("#tbl th").forEach(th => {
+  th.addEventListener("click", () => {
+    const key = th.dataset.key;
+    if (state.sortKey === key) state.asc = !state.asc;
+    else { state.sortKey = key; state.asc = key !== "avg"; }
+    render();
+  });
+});
+
+document.getElementById("ch").addEventListener("change", e => {
+  state.channel = e.target.value;
+  render();
+});
 
 fetch("시청률_원자료.csv")
   .then(r => r.text())
   .then(text => {
-    const rows = parseCSV(text);
-    window.__rows = rows;
-    renderTable(programAverages(rows));
+    state.all = programAverages(parseCSV(text));
+    render();
   });
 </script>
 </body>
